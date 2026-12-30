@@ -38,3 +38,6 @@
 
 مدل‌ها و WASM در GitHub قرار نمی‌گیرند. منبع TinyASR و اعلامیه مجوزها در README انگلیسی و THIRD_PARTY_NOTICES.md درج شده است. مجوز کد مستقل پروژه هنوز به تأیید مالک نیاز دارد.
 
+## آزمون‌ها و راهنمای رفع مشکل
+
+۱۴ آزمون واحد و بررسی خودکار [GitHub Actions](https://github.com/alitaleghani110/gholam-dictation/actions/runs/52783382438) موفق بوده‌اند. جزئیات در [TESTING.md](TESTING.md) و راهنمای رفع مشکل در [SUPPORT.md](SUPPORT.md) آمده است. نسخهٔ اولیه به صورت کد منبع همراه اسکریپت نصب ارائه می‌شود، نه فایل اجرایی امضاشده یا MSI.

@@ -83,12 +83,14 @@ No microphone activation until a user button or recording hotkey. Recording audi
 
 <pre>.\.venv\Scripts\python.exe src\gholam_dictation.py --preview</pre>
 
-Optional real Windows hotkey test (no microphone; needs four free Ctrl+Shift+F-key combinations): <code>.\.venv\Scripts\python.exe scripts\check_windows_hotkeys.py</code>. CI is supplied as a workflow; its remote status is not claimed before the repository is published.
+Optional real Windows hotkey test (no microphone; needs four free Ctrl+Shift+F-key combinations): <code>.\.venv\Scripts\python.exe scripts\check_windows_hotkeys.py</code>. [GitHub Actions Windows checks](https://github.com/alitaleghani110/gholam-dictation/actions/runs/52783382438) passed (dependency installation, pip check, unit tests and Node syntax). The workflow does not download the models, test live audio or simulate an actual chat composer.
+
+## Help and troubleshooting
+
+See [troubleshooting](SUPPORT.md) for missing runtime files, unavailable hotkeys, microphone access and startup issues. To propose a change, see [contributing](CONTRIBUTING.md). The first release is a source distribution, not a signed Windows executable or MSI.
 
 ## Upstream & licensing
 
 Thanks to the [TinyASR project](https://github.com/dkaraush/tinyasr), [TelegramMessenger/TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR), and their upstream contributors. See [third-party notices](THIRD_PARTY_NOTICES.md) and the included TinyASR Apache-2.0 license. Model weights and WASM binaries are downloaded, not committed. **Project source license is pending the owner's selection**; the upstream license does not automatically license this project's original source. No affiliation or endorsement is implied.
 
 This is a release candidate. Review the source and publication settings before making a remote repository public.
-
-
