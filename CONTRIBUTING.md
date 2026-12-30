@@ -8,4 +8,4 @@ This Windows-only project prioritizes local inference, explicit recording, predi
 4. For UI changes, use `python src/gholam_dictation.py --preview` or `--ui-test`; for hotkeys, use the dedicated collision test on Windows. Do not automate actions in real chat windows.
 5. Update the bilingual docs, testing notes and changelog where relevant. Report untested behavior honestly.
 
-The owner must select the original code license before accepting public contributions. Third-party components retain their own licenses. For security concerns, follow [SECURITY.md](SECURITY.md).
+Contributions to the original project are licensed under Apache-2.0, subject to the [LICENSE](LICENSE). Third-party components retain their own licenses. For security concerns, follow [SECURITY.md](SECURITY.md).

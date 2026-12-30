@@ -7,4 +7,4 @@ Gholam Dictation uses the following separately distributed projects:
 - Python packages: numpy, scipy, sounddevice, pystray, Pillow and their transitive dependencies; each retains its own license. These packages are installed separately via PyPI and not bundled.
 - Node.js: installed separately by the operator.
 
-The local Node bridge is a thin adaptation of the upstream public WASM file API; upstream rights and notices remain intact. No audio sample, model weights, binary runtime or third-party dependency is included in this source release candidate. Test fixtures generate silence or use mocks. The project's own license remains to be chosen by its owner.
+The local Node bridge is a thin adaptation of the upstream public WASM file API; upstream rights and notices remain intact. No audio sample, model weights, binary runtime or third-party dependency is included in this source release candidate. Test fixtures generate silence or use mocks. The original project source is licensed under Apache-2.0 (see LICENSE and NOTICE); separately distributed components retain their own licenses.

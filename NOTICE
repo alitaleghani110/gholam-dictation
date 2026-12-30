@@ -1,0 +1,11 @@
+Gholam Dictation
+Copyright 2026 alitaleghani110 and Gholam Dictation contributors
+
+This product includes a local speech-recognition bridge adapted for use
+with TinyASR. TinyASR is a separately distributed Apache-2.0 project:
+https://github.com/dkaraush/tinyasr
+
+Model artifacts are downloaded separately from the pinned revision of
+https://huggingface.co/TelegramMessenger/TinyASR.
+Third-party licenses and notices apply; see THIRD_PARTY_NOTICES.md and
+licenses/TinyASR-LICENSE.txt.

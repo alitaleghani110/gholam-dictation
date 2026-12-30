@@ -91,6 +91,6 @@ See [troubleshooting](SUPPORT.md) for missing runtime files, unavailable hotkeys
 
 ## Upstream & licensing
 
-Thanks to the [TinyASR project](https://github.com/dkaraush/tinyasr), [TelegramMessenger/TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR), and their upstream contributors. See [third-party notices](THIRD_PARTY_NOTICES.md) and the included TinyASR Apache-2.0 license. Model weights and WASM binaries are downloaded, not committed. **Project source license is pending the owner's selection**; the upstream license does not automatically license this project's original source. No affiliation or endorsement is implied.
+Thanks to the [TinyASR project](https://github.com/dkaraush/tinyasr), [TelegramMessenger/TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR), and their upstream contributors. See [third-party notices](THIRD_PARTY_NOTICES.md) and the included TinyASR Apache-2.0 license. Model weights and WASM binaries are downloaded, not committed. The original project source is licensed under the [Apache License 2.0](LICENSE); separately distributed upstream components retain their own licenses. See [NOTICE](NOTICE). No affiliation or endorsement is implied.
 
-This is a release candidate. Review the source and publication settings before making a remote repository public.
+This is an early pre-release. Review [known validation limits](TESTING.md) before relying on it for important work.
