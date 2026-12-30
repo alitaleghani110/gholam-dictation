@@ -7,7 +7,7 @@
 | Runtime download or integrity check fails | Retry with a stable network connection. Never skip the SHA-256 check. The upstream WASM can change; a reviewed manifest update may be needed. |
 | A shortcut does not work | Exit other instances; use Hotkeys to select a free modifier/function-key combination. Use panel buttons in the meantime. |
 | Microphone does not record | Verify Windows microphone permissions for desktop apps and your default input device. Start recording explicitly. |
-| Text appears in clipboard only | This is deliberate when the intended ChatGPT/Codex window or focus changes. Paste manually with Ctrl+V. |
+| Text appears in clipboard only | This is deliberate when the intended application's title, process or focus changes, when the destination is a known terminal or native password field, or when Windows rejects input. Paste manually with Ctrl+V. Long or control-character input also stays clipboard-only. |
 | Panel is hidden | Open the desktop shortcut, use the panel hotkey, or open the tray icon. Exit from its menu to fully stop the app. |
 | Startup shortcut points to an old project | Remove only the obsolete shortcut from Startup after confirming its target, then rerun the reviewed setup with `-AutoStart`. |
 

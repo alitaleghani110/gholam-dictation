@@ -6,6 +6,8 @@ import json, math, os, queue, shutil, subprocess, sys, tempfile, threading, time
 import tkinter as tk
 from tkinter import ttk
 import sounddevice as sd
+import models_catalog as catalog
+from clipboard_guard import protected_copy
 
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
@@ -81,6 +83,10 @@ U.GetWindowTextW.argtypes=[W.HWND,W.LPWSTR,C.c_int]
 U.GetWindowTextLengthW.argtypes=[W.HWND]
 U.GetWindowTextLengthW.restype=C.c_int
 U.GetAsyncKeyState.restype=C.c_short
+U.GetClassNameW.argtypes=[W.HWND,W.LPWSTR,C.c_int]
+U.GetClassNameW.restype=C.c_int
+U.GetWindowLongW.argtypes=[W.HWND,C.c_int]
+U.GetWindowLongW.restype=C.c_long
 K.GetCurrentThreadId.restype=W.DWORD
 K.CreateEventW.argtypes=[C.c_void_p,W.BOOL,W.BOOL,W.LPCWSTR]
 K.CreateEventW.restype=W.HANDLE
@@ -119,34 +125,64 @@ def recognize(path,lang):
         raise RuntimeError("Invalid transcription result.")
     return j["text"].strip()
 
+def window_class(hwnd):
+    buf=C.create_unicode_buffer(256)
+    U.GetClassNameW(hwnd,buf,len(buf))
+    return buf.value
+
 def snapshot():
     h=U.GetForegroundWindow()
     if not h: return None
-    b=C.create_unicode_buffer(U.GetWindowTextLengthW(h)+1)
-    U.GetWindowTextW(h,b,len(b))
-    # Limit injection to a deliberately focused ChatGPT/Codex window.
-    if not any(s in b.value.casefold() for s in ("chatgpt","codex")):
-        return None
-    thread=U.GetWindowThreadProcessId(h,None)
+    pid=W.DWORD()
+    thread=U.GetWindowThreadProcessId(h,C.byref(pid))
+    if not thread or pid.value==os.getpid(): return None
     info=GUIINFO(); info.cbSize=C.sizeof(info)
     if not U.GetGUIThreadInfo(thread,C.byref(info)) or not info.hwndFocus:
         return None
-    return (h,info.hwndFocus,b.value)
+    kind=window_class(info.hwndFocus).casefold()
+    # Windows text password fields and terminal/command windows stay clipboard-only.
+    if "edit" in kind and U.GetWindowLongW(info.hwndFocus,-16)&0x20: return None
+    if window_class(h).casefold() in ("consolewindowclass","cascadia_hosting_window_class"): return None
+    b=C.create_unicode_buffer(U.GetWindowTextLengthW(h)+1)
+    U.GetWindowTextW(h,b,len(b))
+    return (h,info.hwndFocus,pid.value,b.value)
 
 def safe_to_paste(target):
     return target is not None and snapshot()==target and not any(
         U.GetAsyncKeyState(k)&0x8000 for k in (0x10,0x11,0x12,0x5B,0x5C))
 
-def paste(target):
+class MOUSEINPUT(C.Structure):
+    _fields_=[("dx",W.LONG),("dy",W.LONG),("mouseData",W.DWORD),("dwFlags",W.DWORD),("time",W.DWORD),("dwExtraInfo",C.c_size_t)]
+class KEYBDINPUT(C.Structure):
+    _fields_=[("wVk",W.WORD),("wScan",W.WORD),("dwFlags",W.DWORD),("time",W.DWORD),("dwExtraInfo",C.c_size_t)]
+class HARDWAREINPUT(C.Structure):
+    _fields_=[("uMsg",W.DWORD),("wParamL",W.WORD),("wParamH",W.WORD)]
+class INPUTUNION(C.Union):
+    _fields_=[("mi",MOUSEINPUT),("ki",KEYBDINPUT),("hi",HARDWAREINPUT)]
+class INPUT(C.Structure):
+    _fields_=[("type",W.DWORD),("data",INPUTUNION)]
+U.SendInput.argtypes=[W.UINT,C.POINTER(INPUT),C.c_int]
+U.SendInput.restype=W.UINT
+def paste(target,text):
+    """Insert Unicode text without a clipboard shortcut or any Enter key."""
+    if not isinstance(text,str) or not text or any(ord(ch)<32 or ord(ch)==127 for ch in text): return False
+    try: raw=text.encode("utf-16-le")
+    except UnicodeError: return False
+    if len(raw)>8192: return False
+    units=[int.from_bytes(raw[i:i+2],"little") for i in range(0,len(raw),2)]
+    items=(INPUT*(2*len(units)))()
+    for i,unit in enumerate(units):
+        for j,flag in enumerate((0x0004,0x0006)): # KEYEVENTF_UNICODE / KEYUP
+            entry=items[i*2+j]; entry.type=1
+            entry.data.ki=KEYBDINPUT(0,unit,flag,0,0)
+    # Prepare before checking focus; SendInput submits the whole batch at once.
     if not safe_to_paste(target): return False
-    # Paste ONLY; never press Enter, click Send, or switch windows.
-    U.keybd_event(0x11,0,0,0)
-    try:
-        U.keybd_event(0x56,0,0,0)
-        U.keybd_event(0x56,0,2,0)
-    finally:
-        U.keybd_event(0x11,0,2,0)
-    return True
+    sent=U.SendInput(len(items),items,C.sizeof(INPUT))
+    if sent%2: # Release an incomplete Unicode event without retrying text.
+        up=(INPUT*1)(); up[0].type=1
+        up[0].data.ki=KEYBDINPUT(0,units[sent//2],0x0006,0,0)
+        U.SendInput(1,up,C.sizeof(INPUT))
+    return sent==len(items)
 
 def hotkey_loop(events,ready,commands,config):
     registered=[]
@@ -222,10 +258,13 @@ class App:
         self.root=root; self.events=queue.Queue(); self.ready=queue.Queue(); self.commands=queue.Queue()
         self.config,self.config_warning=(DEFAULT_KEYS.copy(),"") if test else load_hotkeys()
         self.settings=None; self.pending=False
+        self.lang_settings=None; self.lang_pending=False; self.lang_vars=[]
+        chosen,lang_warning=(catalog.DEFAULT,"") if test else catalog.load_selection()
+        self.languages=dict(zip(("fa","en"),chosen))
         self.state="idle"; self.stream=None; self.chunks=[]; self.target=None
         self.limit=0; self.discard=False; self.warning=None; self.tray=None; self.show_event=None; self.exiting=False; self.test=test
         root.title("Gholam Dictation")
-        root.geometry("540x565"); root.minsize(520,550); root.configure(bg="#101e29")
+        root.geometry("620x590"); root.minsize(590,565); root.configure(bg="#101e29")
         root.attributes("-topmost",True)
         style=ttk.Style(root); style.theme_use("clam")
         style.configure("Base.TFrame",background="#101e29")
@@ -243,10 +282,12 @@ class App:
         ttk.Label(header,text="GHOLAM DICTATION",style="Header.TLabel").pack(side="left")
         self.settings_button=ttk.Button(header,text="Hotkeys",style="Quiet.TButton",command=self.open_settings)
         self.settings_button.pack(side="right")
-        ttk.Label(outer,text="Private by design  •  فارسی / English  •  TinyASR",style="Sub.TLabel").pack(anchor="w",pady=(4,13))
+        self.languages_button=ttk.Button(header,text="Languages",style="Quiet.TButton",command=self.open_languages)
+        self.languages_button.pack(side="right",padx=(0,6))
+        self.active_label=ttk.Label(outer,text="",style="Sub.TLabel"); self.active_label.pack(anchor="w",pady=(4,13))
         ttk.Label(outer,text="KEYBOARD SHORTCUTS  •  میانبرها",style="Sub.TLabel").pack(anchor="w",pady=(0,5))
         shortcuts=tk.Frame(outer,bg="#101e29"); shortcuts.pack(fill="x")
-        self.key_cards={}
+        self.key_cards={}; self.language_titles={}
         descriptions={"show":("PANEL","Open / hide","#a7c7d6"),
                       "fa":("فارسی","شروع / توقف ضبط","#84eac7"),
                       "en":("ENGLISH","Start / stop recording","#8dc9ff")}
@@ -255,7 +296,9 @@ class App:
             title,detail,color=descriptions[action]
             box=tk.Frame(shortcuts,bg="#203745",highlightbackground="#35535e",highlightthickness=1)
             box.grid(row=0,column=col,sticky="nsew",padx=(0,6) if col!=2 else 0)
-            tk.Label(box,text=title,bg="#203745",fg=color,font=("Segoe UI",10,"bold")).pack(pady=(8,4))
+            heading=tk.Label(box,text=title,bg="#203745",fg=color,font=("Segoe UI",10,"bold"),wraplength=155,justify="center")
+            heading.pack(pady=(8,4))
+            if action!="show": self.language_titles[action]=heading
             key=tk.Label(box,text=key_label(self.config[action]),bg="#142833",fg="#f1faf8",
                          font=("Segoe UI",10,"bold"),padx=5,pady=5)
             key.pack(fill="x",padx=6)
@@ -278,9 +321,11 @@ class App:
         row2=ttk.Frame(outer,style="Base.TFrame"); row2.pack(fill="x",pady=(12,0))
         ttk.Button(row2,text="Copy text",style="Quiet.TButton",command=self.copy).pack(side="left")
         self.auto=tk.BooleanVar(value=True)
-        ttk.Checkbutton(row2,text="Paste only to unchanged ChatGPT window",style="Opt.TCheckbutton",variable=self.auto).pack(side="left",padx=8)
+        ttk.Checkbutton(row2,text="Insert into unchanged active app",style="Opt.TCheckbutton",variable=self.auto).pack(side="left",padx=8)
         root.protocol("WM_DELETE_WINDOW",self.close)
+        self.refresh_languages()
         self.controls()
+        if lang_warning: self.set_status(lang_warning,"#815c00")
         if test:
             self.thread=None; self.tid=None; self.registered=[]
             self.fa.configure(state="disabled"); self.en.configure(state="disabled")
@@ -296,18 +341,87 @@ class App:
             root.bind("<Unmap>",self.on_unmap,add="+")
             root.after(100,self.poll)
             root.after(1200,self.tray_check)
+    def action_name(self,action):
+        return LABELS["show"] if action=="show" else catalog.LANGUAGES[self.languages[action]]["name"]
+    def refresh_languages(self):
+        for slot,button in (("fa",self.fa),("en",self.en)):
+            name=self.action_name(slot).split(" / ")[0]
+            if self.languages[slot]=="fa": name="فارسی"
+            self.language_titles[slot].configure(text=name)
+            button.configure(text="Record "+name[:23])
+        self.active_label.configure(text="Private by design  •  "+self.action_name("fa")+" / "+self.action_name("en"))
+    def open_languages(self):
+        if self.state!="idle" or self.pending or self.settings is not None: return
+        if self.lang_settings is not None: self.lang_settings.lift(); return
+        w=tk.Toplevel(self.root); self.lang_settings=w; w.title("Gholam • Languages")
+        w.configure(bg="#101e29"); w.attributes("-topmost",True); w.geometry("590x340"); w.resizable(False,False)
+        w.transient(self.root); w.grab_set()
+        body=ttk.Frame(w,padding=20,style="Base.TFrame"); body.pack(fill="both",expand=True)
+        ttk.Label(body,text="CHOOSE TWO LANGUAGES",style="Header.TLabel").pack(anchor="w")
+        ttk.Label(body,text="94 language/script/dialect choices • models are kept locally",style="Sub.TLabel").pack(anchor="w",pady=(5,12))
+        self.choices={f"{v['name']} [{k}]":k for k,v in catalog.LANGUAGES.items()}
+        self.lang_vars=[]; self.lang_combos=[]
+        for slot in ("fa","en"):
+            row=ttk.Frame(body,style="Base.TFrame"); row.pack(fill="x",pady=5)
+            ttk.Label(row,text=key_label(self.config[slot]),style="Sub.TLabel").pack(side="left",padx=(0,10))
+            current=next(label for label,code in self.choices.items() if code==self.languages[slot])
+            var=tk.StringVar(value=current); self.lang_vars.append(var)
+            combo=ttk.Combobox(row,textvariable=var,values=tuple(self.choices),state="readonly",width=37)
+            combo.pack(side="right",fill="x",expand=True); combo.bind("<<ComboboxSelected>>",lambda _:self.language_hint()); self.lang_combos.append(combo)
+        self.lang_hint=tk.Label(body,text="",bg="#101e29",fg="#a8c0c6",wraplength=530,justify="left",anchor="w")
+        self.lang_hint.pack(fill="x",pady=(12,8))
+        row=ttk.Frame(body,style="Base.TFrame"); row.pack(fill="x")
+        self.lang_apply=ttk.Button(row,text="Download & apply",style="Action.TButton",command=self.apply_languages); self.lang_apply.pack(side="right")
+        self.lang_cancel=ttk.Button(row,text="Cancel",style="Quiet.TButton",command=self.close_languages); self.lang_cancel.pack(side="right",padx=6)
+        self.language_hint(); w.protocol("WM_DELETE_WINDOW",self.close_languages); w.focus_force()
+    def language_hint(self):
+        if not self.lang_settings or self.lang_pending: return
+        try:
+            codes=catalog.validate_selection([self.choices[v.get()] for v in self.lang_vars])
+            missing=sum(i["bytes"] for i in catalog.selected_items(codes) if not (catalog.destination(catalog.ROOT,i).is_file() and catalog.destination(catalog.ROOT,i).stat().st_size==i["bytes"]))
+            self.lang_hint.configure(text=f"Download if needed: ~{missing/1_000_000:.1f} MB. Existing models are reused, all hashes verified. A failed download keeps your previous languages.",fg="#a8c0c6")
+        except (ValueError,KeyError,OSError) as e: self.lang_hint.configure(text=str(e),fg="#ff8b89")
+    def close_languages(self):
+        if self.lang_pending: return
+        if self.lang_settings:
+            self.lang_settings.grab_release(); self.lang_settings.destroy(); self.lang_settings=None
+    def apply_languages(self):
+        try: codes=catalog.validate_selection([self.choices[v.get()] for v in self.lang_vars])
+        except (ValueError,KeyError) as e: self.lang_hint.configure(text=str(e),fg="#ff8b89"); return
+        if self.test: self.languages=dict(zip(("fa","en"),codes)); self.refresh_languages(); self.close_languages(); return
+        self.lang_pending=True; self.controls()
+        for c in self.lang_combos: c.configure(state="disabled")
+        self.lang_apply.configure(state="disabled"); self.lang_cancel.configure(state="disabled")
+        self.lang_hint.configure(text="Verifying selected language files…",fg="#83e9ca")
+        def worker():
+            try:
+                catalog.ensure_selected(codes,progress=lambda msg:self.events.put(("lang-progress",msg)))
+                catalog.save_selection(codes)
+                self.events.put(("lang-done",codes,None))
+            except Exception as e: self.events.put(("lang-done",None,str(e)))
+        threading.Thread(target=worker,daemon=True).start()
+    def languages_done(self,codes,error):
+        self.lang_pending=False; self.controls()
+        if error:
+            if self.lang_settings:
+                for c in self.lang_combos: c.configure(state="readonly")
+                self.lang_apply.configure(state="normal"); self.lang_cancel.configure(state="normal")
+                self.lang_hint.configure(text="Previous languages kept: "+error[:220],fg="#ff8b89")
+            return
+        self.languages=dict(zip(("fa","en"),codes)); self.refresh_languages(); self.close_languages()
+        self.set_status("Languages ready — microphone off")
     def refresh_keys(self):
         for action,key in self.key_cards.items():
             label=key_label(self.config[action])
             active=self.test or any(ACTIONS[i]==action for i in self.registered)
             key.config(text=label if active else label+"  !",fg="#f1faf8" if active else "#eecb74")
         if not self.test and len(self.registered)!=3:
-            unavailable=[LABELS[a] for i,a in ACTIONS.items() if i not in self.registered]
+            unavailable=[self.action_name(a) for i,a in ACTIONS.items() if i not in self.registered]
             self.keys.config(text="Unavailable: "+", ".join(unavailable)+". Use Hotkeys to change.")
             self.keys.pack(fill="x",before=self.indicator)
         else: self.keys.pack_forget()
     def open_settings(self):
-        if self.state!="idle" or self.pending: return
+        if self.state!="idle" or self.pending or self.lang_settings is not None: return
         if self.settings is not None:
             self.settings.lift(); return
         w=tk.Toplevel(self.root); self.settings=w
@@ -322,7 +436,7 @@ class App:
             ttk.Label(grid,text=title,style="Sub.TLabel").grid(row=0,column=c,sticky="w",padx=4)
         self.setting_vars={}; self.setting_widgets=[]
         for r,action in enumerate(ORDER,1):
-            ttk.Label(grid,text=LABELS[action],style="Sub.TLabel").grid(row=r,column=0,sticky="w",pady=8,padx=4)
+            ttk.Label(grid,text=self.action_name(action),style="Sub.TLabel",wraplength=150).grid(row=r,column=0,sticky="w",pady=8,padx=4)
             m=tk.StringVar(value=self.config[action][0]); k=tk.StringVar(value=self.config[action][1])
             combo=ttk.Combobox(grid,textvariable=m,values=tuple(MODIFIERS),state="readonly",width=20)
             combo.grid(row=r,column=1,padx=4)
@@ -365,7 +479,7 @@ class App:
         for widget in self.setting_widgets: widget.config(state="readonly")
         for button in (self.save_button,self.close_button,self.defaults_button): button.config(state="normal")
         if failures:
-            msg="Unavailable: "+", ".join(LABELS[a] for a in failures)+". Previous settings kept."
+            msg="Unavailable: "+", ".join(self.action_name(a) for a in failures)+". Previous settings kept."
             if rollback: msg+=" Some old keys could not be reclaimed; use buttons."
             self.settings_hint.config(text=msg,fg="#ff8b89"); return
         try: save_hotkeys(config)
@@ -389,7 +503,7 @@ class App:
         self.root.deiconify(); self.root.lift(); self.root.focus_force()
         self.health()
     def hide(self):
-        if self.settings is not None: return
+        if self.settings is not None or self.lang_settings is not None: return
         if self.tray and self.tray.ready.is_set():
             self.root.withdraw(); self.health()
         else:
@@ -401,20 +515,21 @@ class App:
         if self.root.state() in ("withdrawn","iconic"): self.show()
         else: self.hide()
     def request_exit(self):
-        if self.pending: return
-        self.close_settings()
+        if self.pending or self.lang_pending: return
+        self.close_settings(); self.close_languages()
         self.exiting=True
         if self.state=="processing":
             self.abort()
         else:
             self.close()
     def controls(self):
-        idle=self.state=="idle"; recording=self.state=="recording"
+        idle=self.state=="idle" and not self.lang_pending; recording=self.state=="recording"
         self.fa.configure(state="normal" if idle else "disabled")
         self.en.configure(state="normal" if idle else "disabled")
         self.stop.configure(state="normal" if recording else "disabled")
         self.cancel.configure(state="normal" if not idle else "disabled")
         self.settings_button.configure(state="normal" if idle else "disabled")
+        self.languages_button.configure(state="normal" if idle else "disabled")
     def set_status(self,txt,colour="#006b45"):
         palette={"#006b45":"#83e9ca","#b21c1c":"#ff8b89","#815c00":"#f5cb70"}
         self.status.set(txt); self.indicator.configure(fg=palette.get(colour,colour))
@@ -424,15 +539,18 @@ class App:
     def copy(self):
         value=self.text.get("1.0","end-1c")
         if value:
-            self.root.clipboard_clear(); self.root.clipboard_append(value)
-            self.root.update_idletasks()
-            self.set_status("Copied — paste with Ctrl+V")
+            if protected_copy(self.root.winfo_id(),value):
+                self.set_status("Copied — paste with Ctrl+V")
+            else:
+                self.set_status("Clipboard unavailable — text remains in panel","#815c00")
     def toggle(self,lang,target):
         if self.state=="recording":
             self.finish()
-        elif self.state=="idle":
-            self.start(lang,target)
+        elif self.state=="idle" and not self.lang_pending:
+            self.start(self.languages[lang],target)
     def start(self,lang,target):
+        if not catalog.cached_size_ok(lang):
+            self.set_status("Model not installed — choose Languages, then Download & apply","#b21c1c"); return
         self.chunks=[]; self.warning=None; self.target=target if self.auto.get() else None
         self.lang=lang; self.discard=False
         try:
@@ -486,17 +604,23 @@ class App:
     def poll(self):
         if self.show_event and K.WaitForSingleObject(self.show_event,0)==0:
             self.show()
+        if self.target is not None and (not self.auto.get() or snapshot()!=self.target):
+            self.target=None
         if self.state=="recording" and time.monotonic()>=self.limit:
             self.target=None; self.finish()
         try:
             while True:
                 e=self.events.get_nowait()
                 if e[0]=="hotkey":
-                    if self.settings is not None: continue
+                    if self.settings is not None or self.lang_settings is not None: continue
                     if e[1]=="show": self.toggle_panel()
                     else: self.toggle(e[1],e[2])
                 elif e[0]=="rebind":
                     self.rebind_done(*e[1:])
+                elif e[0]=="lang-progress":
+                    if self.lang_settings: self.lang_hint.configure(text=e[1],fg="#83e9ca")
+                elif e[0]=="lang-done":
+                    self.languages_done(*e[1:])
                 elif e[0]=="show":
                     self.show()
                 elif e[0]=="hide":
@@ -510,9 +634,14 @@ class App:
                         self.set_status("Cancelled — microphone off")
                     elif e[1]:
                         self.text.delete("1.0","end"); self.text.insert("1.0",e[1])
-                        self.root.clipboard_clear(); self.root.clipboard_append(e[1]); self.root.update_idletasks()
-                        sent_to_box=self.auto.get() and paste(self.target)
-                        self.set_status("Pasted — review and send yourself" if sent_to_box else "Ready — text copied; paste with Ctrl+V")
+                        sent_to_box=self.auto.get() and paste(self.target,e[1])
+                        if sent_to_box:
+                            self.set_status("Insertion requested — review the destination")
+                        elif protected_copy(self.root.winfo_id(),e[1]):
+                            self.set_status("Ready — text copied; paste with Ctrl+V")
+                        else:
+                            self.show()
+                            self.set_status("Text ready in panel — clipboard unavailable","#815c00")
                     else: self.set_status("No speech detected — microphone off")
                     self.target=None
                 elif e[0]=="error":
@@ -523,8 +652,8 @@ class App:
             self.close(); return
         self.root.after(100,self.poll)
     def close(self):
-        if self.pending: return
-        self.close_settings()
+        if self.pending or self.lang_pending: return
+        self.close_settings(); self.close_languages()
         if self.state=="processing":
             self.abort(); return
         self.abort()
@@ -547,6 +676,9 @@ def ui_test():
     app.apply_settings()
     assert app.config["show"]==("Ctrl + Alt","F6") and app.settings is None
     assert "F6" in app.key_cards["show"].cget("text")
+    app.open_languages(); root.update_idletasks(); app.lang_vars[0].set(next(k for k,v in app.choices.items() if v=="de")); app.lang_vars[1].set(next(k for k,v in app.choices.items() if v=="fr")); app.apply_languages()
+    assert app.languages=={"fa":"de","en":"fr"} and app.lang_settings is None
+    assert "German" in app.fa.cget("text") and "French" in app.en.cget("text")
     app.close(); print("GUI_PREVIEW_TEST_PASS")
 
 if __name__=="__main__":
@@ -559,7 +691,7 @@ if __name__=="__main__":
     elif "--transcribe-file" in sys.argv:
         i=sys.argv.index("--transcribe-file")
         lang,path=sys.argv[i+1:i+3]
-        if lang not in ("fa","en"): raise ValueError("language must be fa or en")
+        if lang not in catalog.LANGUAGES: raise ValueError("Unsupported language code")
         print(json.dumps({"text":recognize(Path(path),lang)},ensure_ascii=True))
     else:
         K.CreateMutexW.argtypes=[C.c_void_p,W.BOOL,W.LPCWSTR]
@@ -588,7 +720,3 @@ if __name__=="__main__":
                 raise
             finally:
                 K.CloseHandle(event); K.CloseHandle(mutex)
-
-
-
-

@@ -5,6 +5,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"src")); sys.path.insert(0,str(ROOT/"scripts"))
 import gholam_dictation as app
 import bootstrap_runtime as runtime
+import models_catalog as catalog
 
 class Core(unittest.TestCase):
     def test_safety_gate(self):
@@ -84,5 +85,52 @@ class Hotkeys(unittest.TestCase):
         self.assertEqual(config,old); self.assertEqual(set(ids),{1,2,3})
         self.assertEqual(failures,["show"]); self.assertFalse(rollback)
         self.assertEqual(bound[3],(3|0x4000,0x76))
+class Languages(unittest.TestCase):
+    def test_catalog_coverage(self):
+        self.assertEqual(len(catalog.LANGUAGES),94)
+        self.assertEqual(len({x["path"] for x in catalog.LANGUAGES.values()}),37)
+        self.assertEqual(catalog.DEFAULT,("fa","en"))
+    def test_two_distinct(self):
+        for codes in [["fa"],["fa","fa"],["fa","xx"],["fa","en","de"],["fa",[]]]:
+            with self.subTest(codes=codes),self.assertRaises(ValueError): catalog.validate_selection(codes)
+    def test_shared_model_dedup(self):
+        items=catalog.selected_items(("fr","de"))
+        self.assertEqual(len(items),3)
+        self.assertEqual(sum(i["path"].endswith("fr-de.tzf.gz") for i in items),1)
+        self.assertEqual(len(catalog.selected_items(("fa","en"))),4)
+    def test_selection_roundtrip(self):
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/"languages.json"; catalog.save_selection(("de","fr"),p)
+            self.assertEqual(catalog.load_selection(p)[0],("de","fr"))
+            with self.assertRaises(ValueError): catalog.save_selection(("fa","fa"),p)
+            self.assertEqual(catalog.load_selection(p)[0],("de","fr"))
+    def test_install_selected_only(self):
+        with patch.object(catalog,"install") as install:
+            self.assertEqual(catalog.ensure_selected(("en","ru")),("en","ru"))
+            self.assertEqual(install.call_count,3)
+    def test_reject_unpinned_artifact(self):
+        i=dict(catalog.ITEMS[catalog.SHARED[0]]); i["url"]="https://example.invalid/fake"
+        with self.assertRaises(ValueError): catalog.install(i)
+    def test_unchanged_nonchat_target(self):
+        t=(123,456,789,"Notepad")
+        with patch.object(app,"snapshot",return_value=t),patch.object(app.U,"GetAsyncKeyState",return_value=0):
+            self.assertTrue(app.safe_to_paste(t))
+    def test_changed_target_or_modifier_no_paste(self):
+        t=(123,456,789,"Notepad")
+        with patch.object(app,"snapshot",return_value=(123,457,789,"Notepad")),patch.object(app.U,"SendInput") as send:
+            self.assertFalse(app.paste(t,"test"));send.assert_not_called()
+        with patch.object(app,"snapshot",return_value=t),patch.object(app.U,"GetAsyncKeyState",return_value=0x8000):
+            self.assertFalse(app.safe_to_paste(t))
+    def test_injection_result(self):
+        t=(123,456,789,"Notepad")
+        with patch.object(app,"safe_to_paste",return_value=True),patch.object(app.U,"SendInput",return_value=8):
+            self.assertTrue(app.paste(t,"test"))
+        with patch.object(app,"safe_to_paste",return_value=True),patch.object(app.U,"SendInput",return_value=0):
+            self.assertFalse(app.paste(t,"test"))
+    def test_no_control_or_oversize_input(self):
+        t=(123,456,789,"Notepad")
+        with patch.object(app.U,"SendInput") as send:
+            for value in ("", "line\nfeed", "\t", "x"*4097):
+                self.assertFalse(app.paste(t,value))
+            send.assert_not_called()
 if __name__=="__main__": unittest.main()
-

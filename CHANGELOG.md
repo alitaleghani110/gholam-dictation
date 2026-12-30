@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0 — release candidate
+- Two selectable slots from the official 94 language/dialect/script options, verified downloads, persistent language preferences and reusable local model cache.
+- Guarded direct Unicode insertion into compatible Windows applications rather than just ChatGPT/Codex. Focus changes, known native password controls and terminal windows use guarded clipboard fallback; successful insertion does not change clipboard. Fallback/manual copy is marked to exclude Windows clipboard history/sync; no automatic sending.
+- Expanded catalogue, download and safety tests.
+
 ## 0.1.1 — pre-release
 - Three color-coded shortcut cards with full combinations and action labels.
 - Per-action editable modifier and F-key controls, persisted per user.
