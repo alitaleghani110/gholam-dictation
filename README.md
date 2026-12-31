@@ -1,5 +1,10 @@
 <p align="center"><img src="assets/banner.svg" alt="Gholam Suite — Speak. Track. Stay local." width="100%"></p>
 
+## Linux source preview
+
+A separate Linux entry point and user-level installer are now included. See [Linux installation](docs/LINUX.md) and [Codex integration](docs/CODEX-LINUX.md). Windows functionality and setup remain available. Native X11 hotkeys, Wayland desktop shortcuts and explicit clipboard paste are supported by design; check the target desktop.
+
+
 <p align="center"><strong>Voice typing and project progress. One quiet, local Windows panel.</strong></p>
 <p align="center"><a href="README.fa.md">فارسی</a> · <a href="#quick-start">Quick start</a> · <a href="docs/USER-GUIDE.md">User guide</a> · <a href="#privacy-and-safety">Privacy</a> · <a href="RELEASE_NOTES.md">Release notes</a></p>
 

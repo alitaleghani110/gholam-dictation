@@ -25,3 +25,9 @@
 - Tray operation, explicit opt-in shortcuts and login launch, clipboard and guarded paste.
 - Reproducible setup script, unit tests, Windows CI workflow, documentation and visual assets.
 - No automatic sending, cloud inference, private recordings or bundled model weights.
+
+## Linux source preview (unreleased)
+- Separate Linux entry point, XDG storage, user-local launcher and optional startup.
+- Native X11 shortcut design and Wayland compositor shortcut commands; explicit clipboard insertion rather than unsafe global injection.
+- Shared TinyASR engine, bilingual guide and progress protocol; new Linux publisher and cooperative reset CLI.
+- Linux unit tests and separate CI workflow; Windows entry point preserved.

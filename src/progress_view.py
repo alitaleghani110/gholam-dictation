@@ -108,9 +108,9 @@ class SlimBar(tk.Canvas):
             except tk.TclError:pass
             self.aid=None
 class ProgressView:
-    def __init__(self,parent,state_dir,get_pair,on_summary,on_layout,busy=lambda:False,test=False):
+    def __init__(self,parent,state_dir,get_pair,on_summary,on_layout,busy=lambda:False,test=False,health_info=None):
         self.parent=parent;self.store=ProgressStore(state_dir);self.get_pair=get_pair
-        self.on_summary=on_summary;self.on_layout=on_layout;self.busy=busy;self.test=test
+        self.on_summary=on_summary;self.on_layout=on_layout;self.busy=busy;self.test=test;self.health_info=health_info
         self.frame=ttk.Frame(parent,style="Base.TFrame")
         self.prefs=Path(state_dir)/"panel-preferences.config"
         self.pair=self.languages();self.lang=self.pair[0];self.enabled=True
@@ -254,7 +254,7 @@ class ProgressView:
         if self.test:return
         if not force and time.monotonic()-self.last_health<4:return
         self.last_health=time.monotonic();a,b=self.active_archive()
-        try:atomic_json(self.store.dir/"panel-runtime.status",dict(pid=os.getpid(),at=now(),visible=self.frame.winfo_toplevel().state()=="normal",tray=True,taskbar=False,mode="suite",enabled=self.enabled,language=self.lang,languages=list(self.pair),json_reads=self.store.reads,active=len(a),archived=len(b),projects=[dict(id=d["id"],percent=d.get("percent"),status=d["status"]) for d in self.docs]))
+        try:atomic_json(self.store.dir/"panel-runtime.status",dict(pid=os.getpid(),at=now(),visible=self.frame.winfo_toplevel().state()=="normal",**(self.health_info() if self.health_info is not None else dict(tray=True,taskbar=False,mode="suite")),enabled=self.enabled,language=self.lang,languages=list(self.pair),json_reads=self.store.reads,active=len(a),archived=len(b),projects=[dict(id=d["id"],percent=d.get("percent"),status=d["status"]) for d in self.docs]))
         except (OSError,tk.TclError):pass
     def close(self):
         self.closed=True

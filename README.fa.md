@@ -1,4 +1,9 @@
 <p align="center"><img src="assets/banner.svg" alt="Gholam Suite — تایپ صوتی و پایش پروژه" width="100%"></p>
+
+## نسخه لینوکس
+
+[راهنمای نصب و استفاده لینوکس](docs/LINUX.fa.md) و [اتصال Codex](docs/CODEX-LINUX.md) اضافه شده است. مسیر اجرا و نصب ویندوز حفظ شده؛ درج متن لینوکس با Copy/Paste و میانبرهای متناسب با X11 یا Wayland است.
+
 <div dir="rtl">
 
 # غلام | Gholam Suite
