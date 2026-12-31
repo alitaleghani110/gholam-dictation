@@ -2,13 +2,13 @@
 
 ## Linux source preview
 
-A separate Linux entry point and user-level installer are now included. See [Linux installation](docs/LINUX.md) and [Codex integration](docs/CODEX-LINUX.md). Windows functionality and setup remain available. Native X11 hotkeys, Wayland desktop shortcuts and explicit clipboard paste are supported by design; check the target desktop.
+A separate Linux entry point and user-level installer are now included. See [Linux installation](docs/LINUX.md) and [Codex integration](docs/CODEX-LINUX.md). Windows functionality and setup remain available. 18/18 Linux tests and X11 virtual-display GUI checks passed. Native Wayland, physical microphone and tray require target-device verification. See [test report](TESTING-LINUX.md).
 
 
-<p align="center"><strong>Voice typing and project progress. One quiet, local Windows panel.</strong></p>
+<p align="center"><strong>Voice typing and project progress. One quiet, local desktop panel for Windows and Linux.</strong></p>
 <p align="center"><a href="README.fa.md">فارسی</a> · <a href="#quick-start">Quick start</a> · <a href="docs/USER-GUIDE.md">User guide</a> · <a href="#privacy-and-safety">Privacy</a> · <a href="RELEASE_NOTES.md">Release notes</a></p>
 
-**Gholam Suite** (formerly Gholam Dictation) brings local TinyASR voice typing and transparent local project progress into one collapsible Windows window. It is an independent open-source utility, **not an official OpenAI, Telegram or ChatGPT integration**. The project is distributed as source, not a signed installer.
+**Gholam Suite** (formerly Gholam Dictation) brings local TinyASR voice typing and transparent local project progress into one collapsible desktop panel. It is an independent open-source utility, **not an official OpenAI, Telegram or ChatGPT integration**. The project is distributed as source, not a signed installer.
 
 <p align="center"><img src="assets/preview.png" width="420" alt="Unified panel with synthetic example project data; recording disabled"> <img src="assets/help-en.png" width="420" alt="English in-app beginner help"></p>
 
@@ -44,7 +44,7 @@ Setup creates an isolated virtual environment, installs pinned direct Python dep
 
 **Upgrading from v0.2.0:** Close the old Dictation/Progress windows via their tray menu before launching Suite. Install in a new directory or update the source checkout. Your existing language and hotkey preferences are reused. After verifying Suite, disable only the old startup shortcuts if they exist; the setup script warns about legacy entries and does not delete them. The Suite singleton shares legacy mutexes to avoid duplicate instances.
 
-## Your first dictation
+## Your first dictation (Windows)
 
 Click the intended editable text field first, then press the shortcut, speak, press it again, and review the result. Default hotkeys:
 
@@ -56,7 +56,7 @@ Click the intended editable text field first, then press the shortcut, speak, pr
 
 Use **Languages** to change the two slots and **Hotkeys** to alter the shortcuts. A failed download or occupied shortcut retains the previous selection. **Auto insert** is optional; **Fast paste** uses one guarded Ctrl+V for longer verified browser text. Uncheck Fast paste for direct Unicode insertion. If destination checks fail, the editable transcript remains available or is copied for manual paste. Nothing presses Enter or Send for you.
 
-## Project tracking interface
+## Project tracking interface (Windows)
 
 Progress reads local JSON status files in `progress/state/`. It does not read the private ChatGPT conversation or have a cloud command channel. An agent, script or human operator publishes **verified milestones**, actions and messages. For example:
 
@@ -76,7 +76,7 @@ See [progress protocol](docs/PROGRESS-PROTOCOL.md) for request acknowledgement a
 
 ## Privacy and safety
 
-Audio and text recognition run locally. The app captures microphone audio only when explicitly started, normally uses memory for streaming, and removes local temporary WAV files after fallback recognition. Forced termination can leave temporary files. Setup alone uses PyPI, the TinyASR model host and upstream WASM demo host; no paid API or remote inference is built into the app. A local UI Automation helper checks browser editable-control identity without reading the text of the destination. It is not a guarantee that every custom control is safe. Avoid dictating credentials.
+Audio and text recognition run locally. The app captures microphone audio only when explicitly started, normally uses memory for streaming, and removes local temporary WAV files after fallback recognition. Forced termination can leave temporary files. Setup alone uses PyPI, the TinyASR model host and upstream WASM demo host; no paid API or remote inference is built into the app. On Windows, a local UI Automation helper checks browser editable-control identity without reading the text of the destination. It is not a guarantee that every custom control is safe. Avoid dictating credentials.
 
 Direct Unicode insertion leaves the clipboard unchanged. Fast paste and manual/fallback copy use Windows' per-item history/sync exclusion format, verify clipboard state and preserve the destination check; they may replace existing clipboard content. Other local clipboard readers are not prevented from accessing the text. If exclusion or the destination guard fails, the app does not paste unsafe data. No automatic Enter or Send. No claim is made that every browser or app is compatible.
 

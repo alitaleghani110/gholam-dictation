@@ -33,4 +33,4 @@ chmod +x install-linux.sh run-linux.sh
 .venv/bin/python -m unittest discover -s tests -p test_linux.py -v
 xvfb-run -a env XDG_SESSION_TYPE=x11 ./run-linux.sh --self-test
 ```
-سینی واقعی، میکروفون و Wayland باید روی دسکتاپ مقصد بررسی شوند. بسته سورس است، مدل‌ها یا فایل ضبط‌شده را در خود ندارد و نصب‌کننده امضاشده نیست.
+هر ۱۸ آزمون لینوکس و آزمون گرافیکی X11 در CI موفق شدند. سینی واقعی، میکروفون و Wayland باید روی دسکتاپ مقصد بررسی شوند. بسته سورس است، مدل‌ها یا فایل ضبط‌شده را در خود ندارد و نصب‌کننده امضاشده نیست.

@@ -1,6 +1,6 @@
 # Security and privacy
 
-No remote inference, microphone telemetry, log upload or network command listener is implemented. Setup uses public dependencies, separately downloaded pinned models and runtime SHA-256 checks; direct dependency pins are not a complete transitive supply-chain lock. A hash mismatch must not be bypassed. Compile the included C# UI Automation helper locally via scripts/build_focus_probe.ps1. No signed Windows binary is distributed.
+No remote inference, microphone telemetry, log upload or network command listener is implemented. Setup uses public dependencies, separately downloaded pinned models and runtime SHA-256 checks; direct dependency pins are not a complete transitive supply-chain lock. A hash mismatch must not be bypassed. On Windows, compile the included C# UI Automation helper locally via scripts/build_focus_probe.ps1. No signed Windows binary is distributed.
 
 Recording starts only on an explicit button/hotkey, stops at 120 seconds, and runs in memory with a local child process. The fallback WAV is created in a temporary directory and normally removed; a forced termination may leave temporary files. Do not dictate credentials or other sensitive material into uncertain destinations. Windows native password fields and known terminals are excluded. For Chromium/Mozilla-like targets the helper verifies a focused editable, enabled, non-password control identity, checks read-only where available, and re-checks it before insertion; it never reads the field value. Custom controls may evade classification. If focus changes, identity is uncertain, or modifiers remain held, insertion fails closed. Windows may block injection into elevated apps. Direct Unicode insertion sends bounded character events, no Enter or Send. Fast paste checks native target, live edit identity, modifiers and clipboard sequence; it uses only one Ctrl+V. A partially submitted gesture is never retried automatically.
 
@@ -9,3 +9,6 @@ Protected clipboard writes set ExcludeClipboardContentFromMonitorProcessing befo
 Project tracking is local. The publisher accepts structured status only; the UI has no command execution path for logs. Reset queues a structured request and does not delete, kill or restart arbitrary jobs. A coordinator must verify the authorized project and safe action. Preserve logs, avoid confidential data in project status, and never publish personal state or audio to a repository.
 
 Report reproducible issues without secrets, private recordings, account details or clipboard contents. Until the owner creates a private security reporting channel, keep vulnerability details local.
+
+
+Linux deliberately does not inject keys into unverified destinations. Copy is manual or explicitly opted in via Auto copy; Linux clipboard managers may retain transcripts. The single-instance mailbox is user-private and accepts only fixed panel/record/stop actions, not executable paths or arbitrary commands. No network listener is added.

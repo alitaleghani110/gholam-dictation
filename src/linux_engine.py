@@ -110,4 +110,3 @@ def write_audio(path, chunks, rate):
     with wave.open(str(path),"wb") as w:
         w.setparams((1,2,16000,0,"NONE","not compressed"))
         w.writeframes(raw)
-

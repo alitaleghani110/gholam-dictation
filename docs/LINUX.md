@@ -4,8 +4,8 @@ This is a separate Linux entry point, built alongside the unchanged Windows appl
 
 ## Install
 
-Tested dependency family: Debian/Ubuntu x86_64, Python 3.11–3.13, Node.js 24. Other distributions with equivalent packages may work but have not been verified. In an ordinary Linux desktop terminal, install the OS dependencies (choose your distribution's package manager):
-    
+Tested dependency family: Debian 13 and Ubuntu 24.04 x86_64, Python 3.11–3.13, Node.js 24. Other distributions with equivalent packages may work but have not been verified. In an ordinary Linux desktop terminal, install the OS dependencies (choose your distribution's package manager):
+
 ```bash
 sudo apt update
 sudo apt install python3 python3-venv python3-tk libportaudio2
@@ -47,4 +47,4 @@ For Codex, see [CODEX-LINUX.md](CODEX-LINUX.md). Remote agents without access to
 xvfb-run -a env XDG_SESSION_TYPE=x11 ./run-linux.sh --self-test
 ```
 
-The file transcription command accepts 16 kHz mono PCM16 WAV; it is local and only reads the file you explicitly name. No audio sample or model binaries are included. A physical microphone, X11 tray manager and native Wayland compositor must be checked on the actual target desktop. The Linux workflow is prepared for GitHub Actions; a source preview is not a signed system package.
+The file transcription command accepts 16 kHz mono PCM16 WAV; it is local and only reads the file you explicitly name. No audio sample or model binaries are included. A physical microphone, X11 tray manager and native Wayland compositor must be checked on the actual target desktop. GitHub Linux CI passed all 18 tests and the Xvfb GUI check; Windows CI passed on the same commit. See [test report](../TESTING-LINUX.md). A source preview is not a signed system package.
