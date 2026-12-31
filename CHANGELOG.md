@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 — Linux source preview
+- Separate Linux entry point, XDG storage, user-local launcher and optional startup.
+- Native X11 shortcut design and Wayland compositor shortcut commands; explicit clipboard insertion rather than unsafe global injection.
+- Shared TinyASR engine, bilingual guide and progress protocol; new Linux publisher and cooperative reset CLI.
+- Linux unit tests and separate CI workflow; Windows entry point preserved.
+- Both Linux and Windows CI passed; Linux 18/18 including X11 and GUI self-test.
+
 ## 0.3.0 — Gholam Suite release candidate
 - One resizable, translucent window and one tray entry for Dictation and Progress, independently collapsible sections, persistent section layout, and complete in-app Persian/English help.
 - Local overlapping recognition (16 kHz, same fixed TinyASR file chunks), warm fallback for other sample rates; live foreground and browser editable-target checks; optional protected single-paste for longer text.

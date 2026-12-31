@@ -9,3 +9,6 @@ Open **Help / راهنما** inside Gholam Suite. The guide replaces the main se
 - **Progress empty:** publish a local status as shown in README. If Tracking is off, enable it. Reset re-reads all statuses and can queue requests for active projects; it cannot force an unavailable agent to restart a job.
 - **Window hidden:** press Ctrl+Alt+F7 (or your configured Panel shortcut) or double-click the tray icon. Right-click it to show sections or Exit.
 - **Upgrade:** close legacy applications before starting Suite. Remove only the two obsolete startup shortcuts after verifying the new app. No user files or historic progress need deletion.
+
+
+**Linux:** follow [Linux guide](docs/LINUX.md) or [راهنمای لینوکس](docs/LINUX.fa.md). Use Ctrl+Shift+Fn on X11; do not use Ctrl+Alt+Fn. Wayland uses desktop-defined shortcuts and explicit copy/paste. Windows-specific auto insertion and tray troubleshooting above do not apply to Linux.

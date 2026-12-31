@@ -26,9 +26,10 @@ GUIDE={
 ("8. Troubleshooting","If text is not inserted, click the destination, enable Auto insert, use the recording hotkey and keep focus until processing finishes. If Ctrl+V is needed, review the result first. If the microphone or model is unavailable, read the status, check Windows microphone permission and verify your language selection. If a project appears stuck, check the last report and use Reset if appropriate. When reporting bugs, include the version, step, Windows version and error; omit private text, audio, API keys and clipboard contents.")
 ]}
 class HelpView:
-    def __init__(self,parent,lang="fa"):
+    def __init__(self,parent,lang="fa",guide=None):
+        self.guide=GUIDE if guide is None else guide
         self.frame=ttk.Frame(parent,style="Base.TFrame")
-        self.lang=lang if lang in GUIDE else "en"
+        self.lang=lang if lang in self.guide else "en"
         row=ttk.Frame(self.frame,style="Base.TFrame");row.pack(fill="x",pady=(0,5))
         self.title=ttk.Label(row,text="GHOLAM / HELP",style="Header.TLabel");self.title.pack(side="left")
         ttk.Button(row,text="English",style="Quiet.TButton",command=lambda:self.set_language("en")).pack(side="right")
@@ -39,13 +40,13 @@ class HelpView:
         scroll.config(command=self.text.yview);scroll.pack(side="right",fill="y");self.text.pack(side="left",fill="both",expand=True)
         self.set_language(self.lang)
     def set_language(self,lang):
-        self.lang=lang if lang in GUIDE else "en"
+        self.lang=lang if lang in self.guide else "en"
         self.title.configure(text="راهنمای غلام" if self.lang=="fa" else "GHOLAM / HELP")
         self.text.configure(state="normal");self.text.delete("1.0","end")
         direction="right" if self.lang=="fa" else "left"
         self.text.tag_configure("heading",font=("Segoe UI",12,"bold"),foreground="#a5e8db",justify=direction,spacing1=8,spacing3=4)
         self.text.tag_configure("body",font=("Segoe UI",11),foreground="#e8edf2",justify=direction,spacing2=3,spacing3=7)
-        for heading,body in GUIDE[self.lang]:
+        for heading,body in self.guide[self.lang]:
             self.text.insert("end",heading+"\n","heading")
             self.text.insert("end",body+"\n\n","body")
         self.text.configure(state="disabled");self.text.yview_moveto(0)

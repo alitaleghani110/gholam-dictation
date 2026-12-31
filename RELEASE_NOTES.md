@@ -1,22 +1,18 @@
-# Gholam Suite v0.3.0 — release candidate
+# Gholam Suite v0.4.0 — Linux preview and Windows
 
-**Upgrade from Gholam Dictation v0.2.0.** The same independent local TinyASR utility now includes local project-progress tracking, in one Windows panel and tray.
+The existing Windows v0.3.0 functionality is preserved. This source pre-release introduces a separate Linux entry point and user-level installation.
 
 ## Highlights
-- Independently collapsible Dictation and Progress, a resizable translucent window, persisted section state, one tray icon and global hotkeys.
-- Complete beginner help in Persian and English, replacing the main panel until closed.
-- 16 kHz overlapping recognition using the existing file API; warm path for other rates; live browser editable-target guard; opt-in toggle for protected single-step Fast paste.
-- Local bilingual status publishing, archive, tracking toggle, and a cooperative global reset request mechanism.
-- Portable source setup, source-built focus helper, reference guide, updated branding and checks.
+- Linux installer, user-local desktop launcher and optional startup; XDG configuration and state.
+- Same pinned TinyASR models and warmed/overlapping local speech processing; two selected languages.
+- Bilingual collapsible Dictation and Progress, help, archive, cooperative global reset, and local publisher.
+- Native X11 Ctrl+Shift+F7/F9/F10 shortcuts with conflict detection; Wayland desktop shortcuts with a private fixed-command mailbox. Explicit clipboard copy/paste or opt-in auto copy; no global input injection on Linux.
+- Local Codex progress publisher instructions for Linux. No additional inference service or token expenditure for progress updates.
 
-## Upgrade notes
-Close legacy apps, run setup, and launch the new Suite. Remove old startup shortcuts only after confirming the new installation. Existing two-language and hotkey preferences are reused. Review the new Fast paste control: it may replace clipboard content, while direct Unicode insertion does not.
-
-## Limits
-This is a local source release, not a signed Windows installer. No models, WASM binary, personal state, recordings, secrets or third-party dependency binaries are included. UI strings and existing reports are localized for Persian and English; other selected language codes can carry supplied translations. Re-reading and requesting a restart does not itself execute a project or authorize destructive commands. No automatic Send/Enter.
-
-## Verification
-Clean extraction and setup passed: isolated dependency installation, four pinned artifact checks, source-built focus helper, 40 automated tests, GUI self-test, Node syntax, real local Persian/English inference and portable status publisher. Local verification and known limitations are in [TESTING.md](TESTING.md). The workflow is ready for GitHub Actions; a new remote CI run is pending actual publication.
+## Install and verification
+See [Linux guide](docs/LINUX.md), [راهنمای لینوکس](docs/LINUX.fa.md), [Windows guide](docs/USER-GUIDE.md), and [Linux test report](TESTING-LINUX.md). Source-only package; models download separately and are SHA-256 verified. Linux 18/18 automated tests, X11 GUI/self-test and Windows regression CI passed. Clean Linux installation and both language engines were tested. Physical microphone, desktop tray and real Wayland require testing on the target device.
 
 ## فارسی
-نسخه ۰٫۳٫۰ شامل پنل یکپارچه غلام، راهنمای داخلی فارسی/انگلیسی، پردازش صوت محلی بهینه، پیست سریع محافظت‌شده، پایش دوزبانه و ریست سراسری مبتنی بر درخواست است. برنامه خودکار چیزی ارسال نمی‌کند و فرمان دلخواه پروژه‌ها را اجرا نمی‌کند. برای ارتقا ابتدا نسخه قدیمی را ببندید و پس از آزمون Suite، میانبرهای اجرای خودکار قدیمی را بردارید.
+نسخه ۰٫۴٫۰ علاوه بر نسخه ویندوز، نصب‌کننده و مسیر اجرای جداگانه لینوکس، راهنمای دوزبانه، پنل یکپارچه و پایش محلی دارد. آزمون‌های لینوکس و ویندوز موفق شدند؛ در لینوکس برای جلوگیری از درج ناامن، متن با Copy/Paste یا کپی خودکار اختیاری منتقل می‌شود. هیچ پیامی خودکار ارسال نمی‌شود. رابط Wayland و میکروفون واقعی نیازمند بررسی روی سیستم مقصد هستند.
+
+Licensed under Apache-2.0.

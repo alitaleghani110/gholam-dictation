@@ -2,7 +2,7 @@
 import hashlib,json,os,re,shutil,tempfile,urllib.request
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
-CONFIG=Path(os.environ.get("LOCALAPPDATA",str(Path.home())))/"GholamDictation"/"languages.json"
+CONFIG=(Path(os.environ.get("LOCALAPPDATA",str(Path.home())))/"GholamDictation" if os.name=="nt" else Path(os.environ.get("XDG_CONFIG_HOME",str(Path.home()/".config")))/"gholam-suite")/"languages.json"
 MANIFEST=json.loads((ROOT/"runtime-manifest.json").read_text(encoding="utf-8-sig"))
 LANGUAGES=MANIFEST["languages"]
 DEFAULT=tuple(MANIFEST["default_languages"])

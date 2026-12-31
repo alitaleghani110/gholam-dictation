@@ -30,3 +30,6 @@ Test your own 16 kHz mono PCM16 WAV locally (not included):
 ```
 
 Do not include real recordings, personal project logs, model weights, user preferences, screenshots of private chats, or tokens in public reports.
+
+
+For Linux preview verification, see [TESTING-LINUX.md](TESTING-LINUX.md). Both platform workflows passed on the Linux candidate.
