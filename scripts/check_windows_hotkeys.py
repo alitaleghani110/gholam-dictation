@@ -2,7 +2,7 @@ import sys,queue,threading,ctypes as C
 from pathlib import Path
 project=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(project/"src"))
-import gholam_dictation as a
+import gholam_suite as a
 candidates=[]
 for key in a.FUNCTION_KEYS:
     pair=("Ctrl + Shift",key); mods,vk=a.keycode(pair)

@@ -1,104 +1,87 @@
-<p align="center"><img src="assets/banner.svg" alt="Gholam Dictation — private voice typing for Windows" width="100%"></p>
-<p align="center"><strong>Voice in. Text out. All on your computer.</strong></p>
-<p align="center"><a href="README.fa.md">راهنمای فارسی</a> · <a href="#quick-start">Quick start</a> · <a href="#privacy-and-safety">Privacy</a> · <a href="#validation">Validation</a></p>
+<p align="center"><img src="assets/banner.svg" alt="Gholam Suite — Speak. Track. Stay local." width="100%"></p>
 
-Gholam Dictation is a lightweight **Windows desktop voice-typing utility** built around the open-source TinyASR speech recognizer. Choose any two supported language or script options, use their keyboard shortcuts, review the result, and paste into compatible Windows text fields. It is an independent utility, not an official Telegram or OpenAI integration.
+<p align="center"><strong>Voice typing and project progress. One quiet, local Windows panel.</strong></p>
+<p align="center"><a href="README.fa.md">فارسی</a> · <a href="#quick-start">Quick start</a> · <a href="docs/USER-GUIDE.md">User guide</a> · <a href="#privacy-and-safety">Privacy</a> · <a href="RELEASE_NOTES.md">Release notes</a></p>
 
-<p align="center"><img src="assets/preview.png" alt="v0.2.0 interface preview, recording disabled" width="510"></p>
+**Gholam Suite** (formerly Gholam Dictation) brings local TinyASR voice typing and transparent local project progress into one collapsible Windows window. It is an independent open-source utility, **not an official OpenAI, Telegram or ChatGPT integration**. The project is distributed as source, not a signed installer.
 
-## What it does
+<p align="center"><img src="assets/preview.png" width="420" alt="Unified panel with synthetic example project data; recording disabled"> <img src="assets/help-en.png" width="420" alt="English in-app beginner help"></p>
 
-- **Offline inference** after installing the runtime and models; no API key or paid transcription service.
-- Two selectable language slots from 94 official TinyASR language/dialect/script options, customizable global keyboard shortcuts, and system-tray operation.
-- On-demand microphone capture with visible recording status, cancel, and a 120-second limit.
-- Editable transcript and clipboard output. Optional direct Unicode insertion into an unchanged focused application; never presses Send or Enter. Known Windows password fields and terminal windows stay clipboard-only.
-- Optional desktop shortcut and startup-on-login, explicitly selected during setup.
+## Features
 
-| Default shortcut | Action |
+| Dictation | Progress |
 |---|---|
-| Ctrl + Alt + F7 | Show / hide the panel |
-| Ctrl + Alt + F9 | Start / stop language 1 (Persian by default) |
-| Ctrl + Alt + F10 | Start / stop language 2 (English by default) |
+| Two language slots from 94 TinyASR language/script/dialect options; customizable global hotkeys | Active/waiting projects, measured progress or indeterminate state, action and expandable logs |
+| Local recording and inference, overlapping 5-second file-processing chunks at 16 kHz, warm fallback | Collapsible archive; bilingual Persian/English status and report text, selected-language switch |
+| Editable transcript, guarded Unicode insertion or optional protected Fast paste for long verified browser text | On/off tracking, cached local status reads, one global Reset with a supervised restart request |
+| Recording/processing indicators, Stop and Cancel, 120-second recording limit | No invented percentages and no automatic execution of arbitrary jobs |
 
-## Choose two languages
-
-Open **Languages**. Select two different options and choose **Download & apply**. The catalogue includes 94 codes (languages, dialects and script variants) from the official TinyASR demo; choices can share a model bundle. Only the chosen bundles and shared WASM/VAD are downloaded from pinned official sources, with size and SHA-256 verification. Previously downloaded verified models are reused; switching does not remove them. If the download fails, the previous active languages remain unchanged. The two choices persist per user.
-
-<p align="center"><img src="assets/languages.png" alt="Choose two languages and download their models" width="590"></p>
-
-The default slots are Persian and English. Use the same F9/F10 keys after changing languages. Click the intended text field and use its hotkey; the panel buttons record for manual paste. Terminal and recognized native password controls use clipboard-only mode; elevated or incompatible applications may reject input. Do not use voice typing for passwords. No auto-send or Enter.
-
-## Customize shortcuts
-
-Open **Hotkeys** or click a shortcut card. Choose a modifier combination (Ctrl + Alt, Ctrl + Shift, or Ctrl + Alt + Shift) and F1–F11 for each action. Each combination must be different. F12, Windows-key combinations, unmodified function keys and ordinary typing keys are deliberately excluded to reduce unintended activation. The app asks Windows to register every proposed combination before saving; if one is unavailable, it rejects the new set and attempts to restore the previous registrations. An unavailable old key is visibly flagged; the buttons remain usable. Windows may reserve shortcuts or another application might claim them. Changes are only accepted when idle, and recording hotkeys are ignored while the settings dialog is open. Successful settings are saved per user under LocalAppData/GholamDictation/hotkeys.json. Defaults restores the original combinations in the editor.
-
-<p align="center"><img src="assets/hotkeys.png" alt="v0.2.0 shortcut dialog" width="530"></p>
+One tray icon, one process, one resizable semi-transparent panel, independent section collapse, persistent layout, and complete built-in Persian/English help.
 
 ## Quick start
 
-**Prerequisites:** Windows x64, Python 3.11 x64 on PATH, Node.js 24 on PATH, a working microphone, and Internet access for the initial download. Use a standard user account; administrator privileges are not required.
+**Prerequisites:** Windows x64, Python 3.11 x64, Node.js 24 on PATH, microphone permission, and Internet access for the initial dependency/model installation. Use a standard user account; administrator access is not required. The Windows .NET Framework x64 compiler and WPF UI Automation assemblies are required to build the included, project-owned focus helper.
 
-1. Download/extract the project source or clone the repository.
-2. Open PowerShell in its directory. Review the setup script, then run:
+1. Download/extract the source or clone this repository.
+2. Open PowerShell in the repository directory, review the script, and run:
 
-<pre>.\setup.ps1</pre>
+```powershell
+.\setup.ps1
+```
 
-The script creates an isolated .venv, installs pinned direct dependencies from PyPI, retrieves only the two chosen model bundles and shared runtime artifacts from official upstream sources, verifies their SHA-256 and exact sizes, and runs local checks. If Python 3.11 is not the default, pass -PythonExe with its path.
+Setup creates an isolated virtual environment, installs pinned direct Python dependencies, downloads only the selected model bundles and shared runtime from pinned upstream sources, verifies sizes and SHA-256, compiles the local C# focus helper, then runs the unit and GUI checks. If Python 3.11 x64 is not the default, pass `-PythonExe` with its path. A previously verified artifact directory can be reused with `-RuntimeCache`.
 
-3. Double-click **run.cmd**, or run:
+3. Double-click `run.cmd`. To create shortcuts optionally:
 
-<pre>.\.venv\Scripts\pythonw.exe src\gholam_dictation.py</pre>
+```powershell
+.\setup.ps1 -DesktopShortcut -AutoStart
+```
 
-4. Focus the message box, press the language shortcut, speak, press it again, and review the result. If the target window changed, the transcript is copied for manual paste. Use the GUI buttons if a hotkey is occupied.
+**Upgrading from v0.2.0:** Close the old Dictation/Progress windows via their tray menu before launching Suite. Install in a new directory or update the source checkout. Your existing language and hotkey preferences are reused. After verifying Suite, disable only the old startup shortcuts if they exist; the setup script warns about legacy entries and does not delete them. The Suite singleton shares legacy mutexes to avoid duplicate instances.
 
-Optional: run the following to create this project's desktop and per-user Startup shortcuts:
+## Your first dictation
 
-<pre>.\setup.ps1 -DesktopShortcut -AutoStart</pre>
+Click the intended editable text field first, then press the shortcut, speak, press it again, and review the result. Default hotkeys:
 
-Right-click the tray icon and choose Exit to stop it. To disable autostart, remove only the Gholam Dictation shortcut from your Windows Startup folder. If another TinyASR/Gholam instance is running, exit it before launching this project.
+| Shortcut | Action |
+|---|---|
+| Ctrl+Alt+F7 | Show / hide the unified panel |
+| Ctrl+Alt+F9 | Start / stop language slot 1 (Persian by default) |
+| Ctrl+Alt+F10 | Start / stop language slot 2 (English by default) |
 
-## Architecture
+Use **Languages** to change the two slots and **Hotkeys** to alter the shortcuts. A failed download or occupied shortcut retains the previous selection. **Auto insert** is optional; **Fast paste** uses one guarded Ctrl+V for longer verified browser text. Uncheck Fast paste for direct Unicode insertion. If destination checks fail, the editable transcript remains available or is copied for manual paste. Nothing presses Enter or Send for you.
 
-<pre>
- Hotkey / GUI ───► explicit microphone capture ───► 16 kHz PCM WAV
-       │                                                     │
-       │                                              Node + TinyASR WASM
-       │                                                     │
- Windows tray ◄──── status ◄──── editable transcript ◄──── JSON
-                                        │
-                                 clipboard / paste only
-</pre>
+## Project tracking interface
 
-Python handles the Windows UI, tray, and recording; the Node.js bridge loads the verified, on-device TinyASR weights and WebAssembly runtime. The runtime manifest pins the model revision and expected artifacts; a changed or corrupted download fails closed. The upstream hosted WASM URL is mutable, so an upstream change may require a reviewed manifest refresh, not skipping the hash check.
+Progress reads local JSON status files in `progress/state/`. It does not read the private ChatGPT conversation or have a cloud command channel. An agent, script or human operator publishes **verified milestones**, actions and messages. For example:
+
+```powershell
+.\progress\Publish-Progress.ps1 -Id demo -Title 'پروژه آزمایشی' -TitleEn 'Example project' -Done 1 -Total 3 -Action 'آزمون' -ActionEn 'Testing' -Log 'مرحله اول تأیید شد' -LogEn 'First milestone verified'
+```
+
+Use measured Done/Total or a real Percent; omit both for unknown progress. Status values are running, waiting, complete, failed and paused. The local publisher writes atomically, retaining up to 60 logs per project. English and Persian UI packs are included; other selected language codes can be supplied through `-LanguageTextJson` and untranslated text stays marked as original. The tracking toggle stops automatic reading, not the underlying projects.
+
+**Reset** re-reads all status files and, after one confirmation, queues a request for each active/waiting project. It never executes arbitrary commands, deletes history, resets fake percentages, or restarts archived work. An authorized coordinator must inspect the real job and safely resolve each request:
+
+```powershell
+.\progress\Reset-Requests.ps1
+```
+
+See [progress protocol](docs/PROGRESS-PROTOCOL.md) for request acknowledgement and resolution.
 
 ## Privacy and safety
 
-No microphone activation until a user button or recording hotkey. Recording audio is kept in memory and a temporary local WAV is normally removed after recognition or error. Abrupt termination can leave temporary files; clipboard text may remain until overwritten. No telemetry or remote inference is implemented. Setup uses PyPI, Hugging Face and the upstream WASM site. Successful automatic insertion does not overwrite the clipboard. Fallback and Copy text use Microsoft’s per-item clipboard exclusion format, which requests exclusion from Windows history and device sync; if the marker cannot be set, the text stays in the panel. The ordinary local clipboard can still be read by other local apps and may retain text. Automatic insertion checks foreground-window identity, process, title and focus handle, not the semantic identity of a text field; observed focus changes during recording or processing cancel automatic paste. Click the intended destination first, or disable this checkbox and manually paste. Known native password fields and terminal windows are excluded; browser-rendered or custom secure fields cannot always be identified. Do not dictate sensitive credentials. Never sends a chat message automatically. Avoid dictating confidential content into the wrong focused field.
+Audio and text recognition run locally. The app captures microphone audio only when explicitly started, normally uses memory for streaming, and removes local temporary WAV files after fallback recognition. Forced termination can leave temporary files. Setup alone uses PyPI, the TinyASR model host and upstream WASM demo host; no paid API or remote inference is built into the app. A local UI Automation helper checks browser editable-control identity without reading the text of the destination. It is not a guarantee that every custom control is safe. Avoid dictating credentials.
 
-## Validation
+Direct Unicode insertion leaves the clipboard unchanged. Fast paste and manual/fallback copy use Windows' per-item history/sync exclusion format, verify clipboard state and preserve the destination check; they may replace existing clipboard content. Other local clipboard readers are not prevented from accessing the text. If exclusion or the destination guard fails, the app does not paste unsafe data. No automatic Enter or Send. No claim is made that every browser or app is compatible.
 
-- 28 automated tests and the GUI preview self-test passed for v0.2.0 locally. Default public English/Persian speech samples passed; an official shared French/German bundle downloaded and loaded using both codes. Focus protection and Unicode SendInput are unit-tested; synthetic Persian/English text was also inserted into a separate Windows test textbox. Not every language or application has been live-tested. See [testing notes](TESTING.md).
-- Smoke tests on the original local installation: English public JFK sample, 11 s audio in 2.32 s recognition; Persian public Rhasspy welcome, 1.404 s in 0.775 s. The times exclude model loading and do not establish comparative accuracy or throughput for longer audio. Different computers and microphones vary.
-- Run the core checks with:
+Project files and reset requests stay local. The progress panel does not run shell commands supplied by project data. See [SECURITY.md](SECURITY.md).
 
-<pre>.\.venv\Scripts\python.exe -m unittest discover -s tests -v</pre>
+## Validation and release
 
-- For a model smoke test with your own 16 kHz mono PCM16 WAV:
+- Local GUI: both sections, in-app Help, both guide languages, resize, independent collapse, scroll, tracking, archive, global reset and singleton startup.
+- Fresh extracted source setup passed locally: 40 automated tests, complete GUI self-test, verified runtime cache, compiled focus helper, Node syntax, both real local speech samples and the portable status publisher. Core tests cover hotkeys, validation, focus, clipboard and local progress. See [TESTING.md](TESTING.md).
+- Public Persian and English speech samples were processed locally during development; same file API with overlapping chunks produced identical transcripts to the existing offline baseline. Sample-specific timings are not guarantees.
+- [Beginner guide (EN)](docs/USER-GUIDE.md) · [راهنمای مقدماتی فارسی](docs/USER-GUIDE.fa.md) · [Support](SUPPORT.md) · [Release notes](RELEASE_NOTES.md).
 
-<pre>.\.venv\Scripts\python.exe src\gholam_dictation.py --transcribe-file fa sample.wav</pre>
-
-- For a no-microphone, no-hotkeys interface preview:
-
-<pre>.\.venv\Scripts\python.exe src\gholam_dictation.py --preview</pre>
-
-Optional real Windows hotkey test (no microphone; needs four free Ctrl+Shift+F-key combinations): <code>.\.venv\Scripts\python.exe scripts\check_windows_hotkeys.py</code>. [GitHub Actions Windows checks](https://github.com/alitaleghani110/gholam-dictation/actions/runs/52783382438) passed (dependency installation, pip check, unit tests and Node syntax). The workflow does not download the models, test live audio or simulate an actual chat composer.
-
-## Help and troubleshooting
-
-See [troubleshooting](SUPPORT.md) for missing runtime files, unavailable hotkeys, microphone access and startup issues. To propose a change, see [contributing](CONTRIBUTING.md). The first release is a source distribution, not a signed Windows executable or MSI.
-
-## Upstream & licensing
-
-Thanks to the [TinyASR project](https://github.com/dkaraush/tinyasr), [TelegramMessenger/TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR), and their upstream contributors. See [third-party notices](THIRD_PARTY_NOTICES.md) and the included TinyASR Apache-2.0 license. Model weights and WASM binaries are downloaded, not committed. The original project source is licensed under the [Apache License 2.0](LICENSE); separately distributed upstream components retain their own licenses. See [NOTICE](NOTICE). No affiliation or endorsement is implied.
-
-This is an early pre-release. Review [known validation limits](TESTING.md) before relying on it for important work.
+Gholam Suite source is Apache-2.0. [TinyASR](https://github.com/dkaraush/tinyasr) and [TelegramMessenger/TinyASR models](https://huggingface.co/TelegramMessenger/TinyASR) are separate upstream projects. See [LICENSE](LICENSE), [NOTICE](NOTICE), and [third-party notices](THIRD_PARTY_NOTICES.md). Model weights, WASM, recordings, bundled dependencies and compiled executables are excluded from this source distribution.

@@ -13,8 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: >-
-          python -m pip install --only-binary=:all: -r requirements.txt
+      - run: 'python -m pip install --only-binary=:all: -r requirements.txt'
       - run: python -m pip check
+      - run: .\scripts\build_focus_probe.ps1
       - run: python -m unittest discover -s tests -v
-      - run: node --check bin/tinyasr/transcribe.cjs
+      - run: |
+          node --check bin/tinyasr/transcribe.cjs
+          node --check bin/tinyasr/transcribe-warm.cjs
+          node --check bin/tinyasr/transcribe-stream.cjs
