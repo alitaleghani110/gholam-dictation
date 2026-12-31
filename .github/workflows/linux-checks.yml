@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -13,9 +13,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: sudo apt-get update && sudo apt-get install -y python3-tk libportaudio2 xvfb xauth
+      - run: sudo apt-get update && sudo apt-get install -y python3-tk libportaudio2 xvfb xauth pulseaudio pulseaudio-utils
       - run: 'python -m pip install --only-binary=:all: -r requirements-linux.txt'
       - run: python -m pip check
+      - run: pulseaudio --start --exit-idle-time=-1
+      - run: pactl info
       - run: python -c "import tkinter, sounddevice; print(sounddevice.get_portaudio_version())"
       - run: bash -n install-linux.sh run-linux.sh
       - run: xvfb-run -a env XDG_SESSION_TYPE=x11 python -m unittest discover -s tests -p test_linux.py -v
