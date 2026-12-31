@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — Gholam Suite release candidate
+- One resizable, translucent window and one tray entry for Dictation and Progress, independently collapsible sections, persistent section layout, and complete in-app Persian/English help.
+- Local overlapping recognition (16 kHz, same fixed TinyASR file chunks), warm fallback for other sample rates; live foreground and browser editable-target checks; optional protected single-paste for longer text.
+- Bilingual local project status, actual progress or indeterminate state, expandable logs, archive, pause tracking, global safe restart requests and cached file reads.
+- Portable source setup, source-built Windows focus helper, updated documentation, banner, test coverage and compatibility launcher. No auto-send, remote inference or arbitrary job execution.
+
 ## 0.2.0 — release candidate
 - Two selectable slots from the official 94 language/dialect/script options, verified downloads, persistent language preferences and reusable local model cache.
 - Guarded direct Unicode insertion into compatible Windows applications rather than just ChatGPT/Codex. Focus changes, known native password controls and terminal windows use guarded clipboard fallback; successful insertion does not change clipboard. Fallback/manual copy is marked to exclude Windows clipboard history/sync; no automatic sending.

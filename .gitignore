@@ -20,3 +20,14 @@ node-path.txt
 *.lnk
 .DS_Store
 Thumbs.db
+
+# Suite runtime/user data (never publish)
+progress/state/
+**/layout.config
+**/panel-preferences.config
+**/panel-runtime.status
+bin/*.exe
+*.tmp
+*.bak
+**/reset-requests/
+*.pyw.log

@@ -1,21 +1,11 @@
-# Support and troubleshooting
+# Help and troubleshooting
 
-| Symptom | What to check |
-|---|---|
-| Setup cannot find Python or Node | Install Python 3.11 x64 and Node.js 24 from their official sites, then open a fresh PowerShell window. Use `-PythonExe` if necessary. |
-| PowerShell blocks the script | Review the source and your organization's execution policy. If allowed, use `Unblock-File -LiteralPath .\setup.ps1` for this reviewed downloaded script only; do not lower machine-wide security settings. |
-| Runtime download or integrity check fails | Retry with a stable network connection. Never skip the SHA-256 check. The upstream WASM can change; a reviewed manifest update may be needed. |
-| A shortcut does not work | Exit other instances; use Hotkeys to select a free modifier/function-key combination. Use panel buttons in the meantime. |
-| Microphone does not record | Verify Windows microphone permissions for desktop apps and your default input device. Start recording explicitly. |
-| Text appears in clipboard only | This is deliberate when the intended application's title, process or focus changes, when the destination is a known terminal or native password field, or when Windows rejects input. Paste manually with Ctrl+V. Long or control-character input also stays clipboard-only. |
-| Panel is hidden | Open the desktop shortcut, use the panel hotkey, or open the tray icon. Exit from its menu to fully stop the app. |
-| Startup shortcut points to an old project | Remove only the obsolete shortcut from Startup after confirming its target, then rerun the reviewed setup with `-AutoStart`. |
+Open **Help / راهنما** inside Gholam Suite. The guide replaces the main sections until closed, preserving their state. The same guide is available in [English](docs/USER-GUIDE.md) and [فارسی](docs/USER-GUIDE.fa.md).
 
-For a report, include the Windows version, Python and Node versions, app release, reproduction steps and a sanitized error message. Do not include private recordings, transcripts, API keys or personal file paths. See [SECURITY.md](SECURITY.md).
-
-## راهنمای سریع فارسی
-- خطای نصب: نسخهٔ Python 3.11 و Node.js 24 و اتصال اولیه را بررسی کنید؛ بررسی هش مدل را خاموش نکنید.
-- میانبر اشغال: از پنل Hotkeys ترکیب دیگری انتخاب کنید.
-- ضبط نشد: دسترسی میکروفون و ورودی پیش‌فرض ویندوز را بررسی کنید.
-- متن خودکار درج نشد: با Ctrl+V آن را در مقصد درست وارد کنید.
-- برنامه دیده نمی‌شود: از آیکون کنار ساعت یا میانبر پنل استفاده کنید.
+- **Missing runtime / setup error:** check Windows x64, Python 3.11 x64, Node.js 24 and .NET Framework compiler. Run setup again with a verified cache if available. Do not bypass a hash mismatch.
+- **Hotkey conflict:** use Hotkeys to select distinct supported combinations; Windows checks the proposed bindings and preserves the previous ones on failure. Exit any old Dictation/Progress instance.
+- **Mic blocked:** check Windows microphone permission, input device and the selected local model. The microphone turns off on Stop or Cancel; capture is opt-in.
+- **No auto insert:** click the target text field before starting, use the hotkey, keep focus until completion and release modifiers. Verify Auto insert; check the status. If the target cannot be verified, use the editable transcript and manual Ctrl+V. Fast paste uses the protected clipboard; uncheck it for direct Unicode.
+- **Progress empty:** publish a local status as shown in README. If Tracking is off, enable it. Reset re-reads all statuses and can queue requests for active projects; it cannot force an unavailable agent to restart a job.
+- **Window hidden:** press Ctrl+Alt+F7 (or your configured Panel shortcut) or double-click the tray icon. Right-click it to show sections or Exit.
+- **Upgrade:** close legacy applications before starting Suite. Remove only the two obsolete startup shortcuts after verifying the new app. No user files or historic progress need deletion.
